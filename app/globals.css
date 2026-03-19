@@ -9,6 +9,10 @@
   --muted: #64748b;
   --border: #e2e8f0;
 
+  /* Font for body and navigations */
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
+
   /* Alias used by @theme below */
   --brand: var(--primary);
 
@@ -31,8 +35,8 @@
   --color-border: var(--border);
 
   --color-brand: var(--brand);
-  --font-primary: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-primary: var(--font-display);
+  --font-mono: var(--font-body);
 }
 
 /* next-themes: ThemeProvider attribute="class" => adds a `dark` class */
@@ -59,9 +63,13 @@
 body {
   background: var(--color-background);
   color: var(--color-foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-body);
 }
 
-@utility flex-middle{
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+}
+
+@utility flex-middle {
   @apply flex items-center justify-center
 }
