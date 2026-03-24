@@ -1,7 +1,13 @@
+"use client";
+
 import Link from "next/link";
 import { ThemeToggle } from "./ThemeToggle";
+import { usePathname } from "next/navigation";
 
 export function Navbar() {
+  const pathname = usePathname() ?? "/";
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) return null;
+
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background/70 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
