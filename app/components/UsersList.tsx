@@ -15,14 +15,33 @@ export default function UsersList() {
     count: number;
   };
 
+  type ApiErrorResponse = {
+    error?: string;
+    message?: string;
+  };
+
   const { data, isLoading, error } = useQuery({
     queryKey: ["users"],
     queryFn: async () => {
       const res = await fetch("/api/users/all");
-      if (!res.ok) throw new Error("Failed");
+      if (!res.ok) {
+        let message = "Failed to fetch users";
+
+        try {
+          const body = (await res.json()) as ApiErrorResponse;
+          message = body.error ?? body.message ?? message;
+        } catch {
+          // Keep default message when error body is not JSON.
+        }
+
+        throw new Error(message);
+      }
       return (await res.json()) as UsersResponse;
     },
-    staleTime:60_000
+    staleTime: 60_000,
+    gcTime: 10 * 60_000,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
 
   if (isLoading) {
@@ -50,7 +69,7 @@ export default function UsersList() {
     return (
       <section className="mx-auto max-w-5xl p-6">
         <div className="rounded-2xl border border-border/60 bg-background/70 p-5 text-sm text-foreground">
-          Error loading users. Please refresh and try again.
+          Error loading users: {(error as Error).message}
         </div>
       </section>
     );

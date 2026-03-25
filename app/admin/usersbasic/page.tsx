@@ -33,7 +33,7 @@ function BasicUsers() {
   if (error) return <p>Error: {error}</p>
 
   return (
-    <div>
+    <div >
       <h1>Users</h1>
 
       {users.map((user: any) => (

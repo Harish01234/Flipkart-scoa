@@ -1,60 +1,107 @@
 @import "tailwindcss";
 
 :root {
-  /* 6-color system (light) */
-  --background: #ffffff;  
-  --foreground: #0f172a;
-  --primary: #7c3aed;
-  --secondary: #06b6d4;
-  --muted: #64748b;
-  --border: #e2e8f0;
+  /* =========================
+     LIGHT THEME (FROM IMAGE)
+  ========================== */
 
-  /* Alias used by @theme below */
-  --brand: var(--primary);
+  --background: #F4F7FC;       /* Light Blue-Grey */
+  --foreground: #0f172a;       /* Dark Navy */
 
-  /* Also set Tailwind-facing tokens directly */
+  --primary: #2463EB;          /* Bright Blue */
+  --primary-hover: #1A52CC;    /* Darker Blue */
+
+  --secondary: #06B6D4;        /* Cyan */
+  --secondary-hover: #0891B2;  /* Darker Cyan */
+
+  --accent: #F5A623;           /* Amber */
+  --accent-hover: #D98B10;     /* Darker Amber */
+
+  --muted: #64748B;            /* Grey */
+  --border: #DDE4EE;           /* Light Grey */
+  --border-hover: #BBC8D8;     /* Stronger Border */
+
+  /* Tailwind Tokens */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+
   --color-secondary: var(--secondary);
+  --color-secondary-hover: var(--secondary-hover);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+
   --color-muted: var(--muted);
   --color-border: var(--border);
-  --color-brand: var(--brand);
+  --color-border-hover: var(--border-hover);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+
   --color-secondary: var(--secondary);
+  --color-secondary-hover: var(--secondary-hover);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+
   --color-muted: var(--muted);
   --color-border: var(--border);
+  --color-border-hover: var(--border-hover);
 
-  --color-brand: var(--brand);
   --font-primary: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-/* next-themes: ThemeProvider attribute="class" => adds a `dark` class */
-.dark {
-  /* 6-color system (dark) */
-  --background: #0b1220;
-  --foreground: #e5e7eb;
-  --primary: #a78bfa;
-  --secondary: #22d3ee;
-  --muted: #94a3b8;
-  --border: #1f2937;
+/* =========================
+   DARK THEME (FROM IMAGE)
+========================= */
 
-  /* Tailwind-facing tokens (explicit, avoids any indirection issues) */
+.dark {
+  --background: #0B1220;        /* Deep Navy */
+  --foreground: #E4ECFF;        /* Soft White-Blue */
+
+  --primary: #4080F8;           /* Light Blue */
+  --primary-hover: #5A94FF;     /* Brighter Blue */
+
+  --secondary: #22D3EE;         /* Bright Cyan */
+  --secondary-hover: #06B6D4;   /* Stronger Cyan */
+
+  --accent: #FBBF24;            /* Yellow */
+  --accent-hover: #F59E0B;      /* Deeper Yellow */
+
+  --muted: #8696AA;             /* Muted Blue-Grey */
+  --border: #1F2937;            /* Dark Grey */
+  --border-hover: #284268;
+
+  /* Tailwind Tokens */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+
   --color-secondary: var(--secondary);
+  --color-secondary-hover: var(--secondary-hover);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+
   --color-muted: var(--muted);
   --color-border: var(--border);
-  --color-brand: var(--brand);
+  --color-border-hover: var(--border-hover);
 }
 
+/* =========================
+   BASE STYLES
+========================= */
 
 body {
   background: var(--color-background);
@@ -62,6 +109,7 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
-@utility flex-middle{
-  @apply flex items-center justify-center
+/* Utility */
+@utility flex-middle {
+  @apply flex items-center justify-center;
 }
