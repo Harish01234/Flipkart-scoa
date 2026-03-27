@@ -12,9 +12,320 @@ datasource db {
   provider = "postgresql"
 }
 
-model User {
-  id        String   @id @default(uuid())
+// =========================
+// ENUMS
+// =========================
+
+enum FieldType {
+  TEXT
+  TEXTAREA
+  NUMBER
+  BOOLEAN
+  SELECT
+  RADIO
+  CHECKBOX
+  DATE
+  FILE
+}
+
+enum QuizStatus {
+  NOT_ATTEMPTED
+  IN_PROGRESS
+  PASSED
+  FAILED
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+// =========================
+// USER & AUTH
+// =========================
+
+model user {
+  id        String   @id @default(cuid())
+
   name      String
-  email     String   @unique
+  email     String?  @unique
+  phone     String?  @unique
+  password  String
+
+  role      UserRole @default(USER)
+
   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sessions      session[]
+  formsCreated  form[]
+  submissions   submission[]
+  attempts      quizAttempt[]
+  certificates  certificate[]
+  auditLogs     loginAudit[]
+}
+
+// =========================
+// SESSION
+// =========================
+
+model session {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  expiresAt DateTime
+
+  user      user @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+// =========================
+// LOGIN AUDIT
+// =========================
+
+model loginAudit {
+  id        String   @id @default(cuid())
+
+  userId    String
+  ip        String?
+  device    String?
+  status    String
+
+  createdAt DateTime @default(now())
+
+  user user @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+}
+
+// =========================
+// FORM SYSTEM
+// =========================
+
+model form {
+  id            String   @id @default(cuid())
+
+  title         String
+  description   String?
+
+  isActive      Boolean  @default(true)
+
+  createdById   String
+  createdBy     user @relation(fields: [createdById], references: [id])
+
+  headers       fieldHeader[]
+  submissions   submission[]
+  quizzes       quiz[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([createdById])
+}
+
+// =========================
+// FIELD HEADER
+// =========================
+
+model fieldHeader {
+  id      String @id @default(cuid())
+  title   String
+  order   Int
+
+  formId  String
+  form    form @relation(fields: [formId], references: [id], onDelete: Cascade)
+
+  fields  field[]
+
+  @@index([formId])
+}
+
+// =========================
+// FIELD (FORM INPUT)
+// =========================
+
+model field {
+  id            String     @id @default(cuid())
+
+  label         String
+  placeholder   String?
+  type          FieldType
+  required      Boolean    @default(false)
+  order         Int
+
+  minLength     Int?
+  maxLength     Int?
+  minValue      Float?
+  maxValue      Float?
+  regex         String?
+
+  options       Json?
+
+  headerId      String
+  header        fieldHeader @relation(fields: [headerId], references: [id], onDelete: Cascade)
+
+  answers       submissionAnswer[]
+
+  createdAt DateTime @default(now())
+
+  @@index([headerId])
+}
+
+// =========================
+// FORM SUBMISSION
+// =========================
+
+model submission {
+  id        String @id @default(cuid())
+
+  userId    String
+  formId    String
+
+  user      user @relation(fields: [userId], references: [id])
+  form      form @relation(fields: [formId], references: [id])
+
+  answers   submissionAnswer[]
+
+  submittedAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([formId])
+}
+
+// =========================
+// FORM ANSWERS
+// =========================
+
+model submissionAnswer {
+  id           String  @id @default(cuid())
+
+  submissionId String
+  submission   submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+
+  fieldId      String
+  field        field @relation(fields: [fieldId], references: [id], onDelete: Cascade)
+
+  value        Json
+
+  @@index([submissionId])
+  @@index([fieldId])
+}
+
+// =========================
+// QUIZ SYSTEM
+// =========================
+
+model quiz {
+  id        String @id @default(cuid())
+
+  title     String
+
+  formId    String?
+  form      form? @relation(fields: [formId], references: [id])
+
+  passPercentage Float
+  timeLimit Int @default(60)
+
+  questions question[]
+  attempts  quizAttempt[]
+  certificates certificate[]
+
+  createdAt DateTime @default(now())
+
+  @@index([formId])
+}
+
+// =========================
+// QUESTION
+// =========================
+
+model question {
+  id        String @id @default(cuid())
+
+  quizId    String
+  quiz      quiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  text      String
+  options   Json
+  correctAnswer String
+
+  marks     Int @default(1)
+
+  answers   answer[]
+
+  createdAt DateTime @default(now())
+
+  @@index([quizId])
+}
+
+// =========================
+// QUIZ ATTEMPT
+// =========================
+
+model quizAttempt {
+  id        String @id @default(cuid())
+
+  userId    String
+  quizId    String
+
+  status    QuizStatus @default(NOT_ATTEMPTED)
+
+  score     Float?
+  total     Float?
+  percentage Float?
+
+  isCompleted Boolean @default(false)
+
+  startedAt   DateTime?
+  submittedAt DateTime?
+
+  user user @relation(fields: [userId], references: [id])
+  quiz quiz @relation(fields: [quizId], references: [id])
+
+  answers answer[]
+
+  createdAt DateTime @default(now())
+
+  @@index([userId, quizId])
+}
+
+// =========================
+// QUIZ ANSWERS
+// =========================
+
+model answer {
+  id         String @id @default(cuid())
+
+  attemptId  String
+  questionId String
+
+  value      String
+
+  attempt    quizAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question   question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@index([attemptId])
+  @@index([questionId])
+}
+
+// =========================
+// CERTIFICATE
+// =========================
+
+model certificate {
+  id        String @id @default(cuid())
+
+  userId    String
+  quizId    String
+
+  issuedAt  DateTime @default(now())
+  url       String?
+
+  user user @relation(fields: [userId], references: [id])
+  quiz quiz @relation(fields: [quizId], references: [id])
+
+  @@unique([userId, quizId])
 }
